@@ -1,7 +1,7 @@
 {
   "name": "@rouftomb/webcam",
   "version": "0.1.0",
-  "description": "Webcam React pour Tailwind : getUserMedia, capture photo, enregistrement MediaRecorder, galerie, vumètre — 8 langues, sans dépendance",
+  "description": "React webcam for Tailwind: getUserMedia, photo capture, MediaRecorder recording, gallery and audio meter, 8 locales, no dependency",
   "keywords": [
     "react",
     "tailwind",

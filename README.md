@@ -1,14 +1,14 @@
 # @rouftomb/webcam
 
-Caméra React pour Tailwind : permission, flux, bascule de caméra, capture photo,
-enregistrement `MediaRecorder`, galerie et vumètre. **Huit langues**, aucune
-dépendance hors React et [`@rouftomb/core`](../core).
+React camera for Tailwind: permission, stream, camera switch, photo capture,
+`MediaRecorder` recording, gallery and level meter. **Eight languages**, no
+dependency apart from React and [`@rouftomb/core`](../core).
 
 ```bash
 bun add @rouftomb/webcam
 ```
 
-## Démarrage
+## Getting started
 
 ```tsx
 import { Webcam } from '@rouftomb/webcam'
@@ -16,13 +16,13 @@ import { Webcam } from '@rouftomb/webcam'
 ;<Webcam locale="fr" audio onCapture={async media => upload(media.blob)} />
 ```
 
-Rien ne démarre au chargement : la permission est demandée au clic sur
-« Démarrer la caméra ». Sur mobile, `videoConstraints={{ facingMode: 'environment' }}`
-ouvre la caméra arrière.
+Nothing starts on load: the permission is requested on click on "Start camera".
+On mobile, `videoConstraints={{ facingMode: 'environment' }}` opens the rear
+camera.
 
 ## `useWebcam`
 
-Le hook gère le cycle de vie de la caméra ; `Webcam` n'est que son habillage.
+The hook handles the camera lifecycle; `Webcam` is only its shell.
 
 ```tsx
 const {
@@ -42,33 +42,33 @@ const {
 return <video ref={videoRef} autoPlay playsInline muted />
 ```
 
-| Option             | Défaut                   | Rôle                                                |
+| Option             | Default                  | Role                                                |
 | ------------------ | ------------------------ | --------------------------------------------------- |
-| `videoConstraints` | `{ facingMode: 'user' }` | contraintes passées à `getUserMedia`                |
-| `audio`            | `false`                  | demander le micro (vumètre, son à l'enregistrement) |
-| `autoStart`        | `false`                  | démarrer au montage                                 |
-| `deviceId`         | —                        | caméra initiale                                     |
-| `listDevices`      | `true`                   | énumérer les caméras après autorisation             |
-| `onError`          | —                        | recevoir chaque `WebcamError` normalisée            |
+| `videoConstraints` | `{ facingMode: 'user' }` | constraints passed to `getUserMedia`                |
+| `audio`            | `false`                  | request the microphone (level meter, sound while recording) |
+| `autoStart`        | `false`                  | start on mount                                      |
+| `deviceId`         | -                        | initial camera                                      |
+| `listDevices`      | `true`                   | enumerate the cameras after permission              |
+| `onError`          | -                        | receive each normalised `WebcamError`               |
 
-`status` vaut `idle`, `requesting`, `live` ou `error`. `stop()` coupe les pistes
-— le voyant de la caméra s'éteint — et repasse en `idle` ; au démontage, les
-pistes sont arrêtées. `switchCamera()` passe à la caméra suivante de `devices`.
+`status` is `idle`, `requesting`, `live` or `error`. `stop()` stops the tracks -
+the camera light goes off - and returns to `idle`; on unmount, the tracks are
+stopped. `switchCamera()` switches to the next camera of `devices`.
 
-### Erreurs
+### Errors
 
-`error.code` est stable, `error.name` et `error.message` viennent du navigateur :
+`error.code` is stable, `error.name` and `error.message` come from the browser:
 
-| Code                | Cause typique                           |
+| Code                | Typical cause                          |
 | ------------------- | --------------------------------------- |
 | `permission-denied` | `NotAllowedError`, `SecurityError`      |
 | `not-found`         | `NotFoundError`, `DevicesNotFoundError` |
 | `in-use`            | `NotReadableError`, `TrackStartError`   |
 | `overconstrained`   | `OverconstrainedError`                  |
-| `not-supported`     | `getUserMedia` absent, `TypeError`      |
-| `unknown`           | tout le reste                           |
+| `not-supported`     | `getUserMedia` missing, `TypeError`     |
+| `unknown`           | everything else                         |
 
-`describeWebcamError(error, t)` donne le libellé traduit.
+`describeWebcamError(error, t)` gives the translated label.
 
 ### Photo
 
@@ -80,13 +80,13 @@ if (media) {
 }
 ```
 
-`capture` renvoie `null` tant que la vidéo n'a pas de dimensions (métadonnées non
-chargées) ou si le canvas est indisponible : c'est sans danger, l'utilisateur
-peut recliquer. `capturePhoto(video, options)` fait la même chose hors du hook.
+`capture` returns `null` as long as the video has no dimensions (metadata not
+loaded) or if the canvas is unavailable: it is harmless, the user can click
+again. `capturePhoto(video, options)` does the same outside the hook.
 
-## Enregistrement
+## Recording
 
-`useMediaRecorder(stream, options)` enregistre le flux et produit un `Blob` :
+`useMediaRecorder(stream, options)` records the stream and produces a `Blob`:
 
 ```tsx
 const recorder = useMediaRecorder(stream, {
@@ -94,80 +94,86 @@ const recorder = useMediaRecorder(stream, {
 })
 
 recorder.start()
-// … plus tard
+// … later
 const blob = await recorder.stop()
 ```
 
-| Champ                | Rôle                                               |
+| Field                | Role                                               |
 | -------------------- | -------------------------------------------------- |
-| `isSupported`        | `MediaRecorder` présent                            |
-| `isRecording`        | enregistrement en cours                            |
-| `elapsed`            | millisecondes écoulées (timer au quart de seconde) |
-| `mimeType`           | type réellement retenu par le navigateur           |
-| `start()` / `stop()` | démarrer / rendre le fichier (`null` si vide)      |
-| `error`              | cause normalisée                                   |
+| `isSupported`        | `MediaRecorder` present                            |
+| `isRecording`        | recording in progress                              |
+| `elapsed`            | elapsed milliseconds (timer every quarter second)  |
+| `mimeType`           | type actually retained by the browser              |
+| `start()` / `stop()` | start / return the file (`null` when empty)        |
+| `error`              | normalised cause                                   |
 
-Types essayés dans l'ordre :
+Types tried in order:
 
-| Navigateur            | Type                                                   |
+| Browser               | Type                                                   |
 | --------------------- | ------------------------------------------------------ |
-| Chrome, Edge, Firefox | `video/webm;codecs=vp9`, puis `vp8`, puis `video/webm` |
-| Safari                | `video/mp4;codecs=avc1`, puis `video/mp4`              |
+| Chrome, Edge, Firefox | `video/webm;codecs=vp9`, then `vp8`, then `video/webm` |
+| Safari                | `video/mp4;codecs=avc1`, then `video/mp4`              |
 
-Un `mimeType` explicite gagne s'il est annoncé ; sinon `pickMimeType()` retombe
-sur la liste. `supportsMimeType(type)` et `isRecordingSupported()` permettent de
-masquer l'action avant de l'afficher.
+An explicit `mimeType` wins if it is advertised; otherwise `pickMimeType()`
+falls back to the list. `supportsMimeType(type)` and `isRecordingSupported()`
+let you hide the action before displaying it.
 
-## Galerie, téléchargement, partage
+## Gallery, download, share
 
-`useMediaGallery()` garde les `MediaCapture` et **révoque les URL d'objet** au
-retrait, au vidage et au démontage :
+`useMediaGallery()` keeps the `MediaCapture` entries and **revokes the object
+URLs** on removal, on clear and on unmount:
 
 ```ts
 const gallery = useMediaGallery()
 
 gallery.add(media)
-gallery.remove(media.id) // révoque media.url
+gallery.remove(media.id) // revokes media.url
 gallery.clear()
 ```
 
-Un `MediaCapture` porte `id`, `kind` (`photo`/`video`), `blob`, `url`,
-`mimeType`, `createdAt`, et selon le cas `width`/`height` ou `duration`.
+A `MediaCapture` carries `id`, `kind` (`photo`/`video`), `blob`, `url`,
+`mimeType`, `createdAt`, and depending on the case `width`/`height` or
+`duration`.
 
-- `downloadMedia(media, filename?)` déclenche le téléchargement et renvoie le nom
-  utilisé (`webcam-2026-12-16-143207.jpg`) ;
-- `shareMedia(media)` passe par l'API Web Share si elle accepte les fichiers et
-  renvoie `false` sinon — l'appelant peut alors télécharger ;
-- `canShareMedia()` teste le partage de fichiers ;
-- `formatBytes` et `formatDuration` habillent la galerie.
+- `downloadMedia(media, filename?)` triggers the download and returns the name
+  used (`webcam-2026-12-16-143207.jpg`);
+- `shareMedia(media)` goes through the Web Share API if it accepts files and
+  returns `false` otherwise - the caller can then download;
+- `canShareMedia()` tests file sharing;
+- `formatBytes` and `formatDuration` dress the gallery.
 
-## Composant `Webcam`
+## `Webcam` component
 
-| Prop                                              | Défaut                | Rôle                              |
+| Prop                                              | Default               | Role                              |
 | ------------------------------------------------- | --------------------- | --------------------------------- |
-| `title`                                           | —                     | titre au-dessus du cadre          |
-| `mirrored` / `showMirrorToggle`                   | `true` / `true`       | miroir initial et bouton          |
-| `aspectRatio`                                     | `'4 / 3'`             | ratio du cadre                    |
+| `title`                                           | -                     | title above the frame             |
+| `mirrored` / `showMirrorToggle`                   | `true` / `true`       | initial mirror and button         |
+| `aspectRatio`                                     | `'4 / 3'`             | frame ratio                       |
 | `captureFormat` / `captureQuality`                | `image/jpeg` / `0.92` | photo                             |
-| `videoMimeType`                                   | liste auto            | type d'enregistrement             |
-| `showControls` / `showGallery`                    | `true`                | contrôles, galerie                |
-| `showAudioLevel`                                  | `true`                | vumètre quand `audio` est vrai    |
-| `onCapture`                                       | —                     | chaque photo/vidéo produite       |
-| `onGalleryChange`                                 | —                     | galerie modifiée (pas au montage) |
-| `className` / `frameClassName` / `videoClassName` | —                     | classes par partie                |
+| `videoMimeType`                                   | auto list             | recording type                    |
+| `showControls` / `showGallery`                    | `true`                | controls, gallery                 |
+| `showAudioLevel`                                  | `true`                | level meter when `audio` is true  |
+| `onCapture`                                       | -                     | each photo/video produced         |
+| `onGalleryChange`                                 | -                     | gallery changed (not on mount)    |
+| `className` / `frameClassName` / `videoClassName` | -                     | classes per part                  |
 
-Il accepte aussi toutes les options de `useWebcam` (`audio`, `autoStart`,
-`deviceId`, `videoConstraints`, `listDevices`, `onError`) et `locale`.
+It also accepts every `useWebcam` option (`audio`, `autoStart`, `deviceId`,
+`videoConstraints`, `listDevices`, `onError`), `locale` and `messages`.
 
-## Traductions
+## Translations
 
-Huit locales : `fr`, `en`, `de`, `es`, `ar`, `ja`, `ko`, `zh`. La locale par
-défaut est l'anglais, comme le reste de la gamme.
+Eight locales: `fr`, `en`, `de`, `es`, `ar`, `ja`, `ko`, `zh`. The default locale
+is English, like the rest of the line.
 
-Les libellés vivent dans `@rouftomb/core` (`WEBCAM_MESSAGES`,
-`getWebcamMessages`) et sont composés par `useWebcamTranslator` : traducteur de
-l'application (`TranslatorContext`) → dictionnaire webcam → clé brute. Hors
-composant :
+The `messages` prop merges partial overrides with the dictionary of the locale:
+
+```tsx
+<Webcam messages={{ capture: 'Take a shot' }} />
+```
+
+The labels live in `@rouftomb/core` (`WEBCAM_MESSAGES`, `getWebcamMessages`) and
+are composed by `useWebcamTranslator`: application translator
+(`TranslatorContext`) → webcam dictionary → raw key. Outside a component:
 
 ```ts
 const t = createWebcamTranslator('fr', { capture: 'Photographier' })
@@ -176,44 +182,45 @@ t('capture') // « Photographier »
 
 ## Styling
 
-Classes utilitaires et tokens `--rt-*` en valeurs arbitraires, avec repli en dur
-(`var(--rt-color-primary, #2563eb)`) : les composants restent lisibles sans
-thème. Aucun CSS précompilé n'est livré.
+Utility classes and `--rt-*` tokens as arbitrary values, with a hard-coded
+fallback (`var(--rt-color-primary, #2563eb)`): the components stay readable
+without a theme. No precompiled CSS is shipped.
 
 ```css
 @import 'tailwindcss';
 @source '../node_modules/@rouftomb/webcam/dist';
 ```
 
-Les tokens s'injectent avec `tokensToCssText(createTokens({…}))` (voir
+The tokens are injected with `tokensToCssText(createTokens({…}))` (see
 `@rouftomb/core`).
 
-## Accessibilité
+## Accessibility
 
-- la caméra est une région nommée (`role="group"`), l'état est une région
-  `role="status"` (`aria-live="polite"`) ;
-- les erreurs passent par `role="alert"`, avec un bouton « Réessayer » ;
-- le vumètre est un `role="meter"` nommé, borné `0`–`100` ;
-- chaque action de galerie a un nom accessible (« Télécharger Photo »,
-  « Retirer Vidéo ») ;
-- le composant est audité avec axe dans les tests (`color-contrast` excepté,
-  happy-dom ne peignant rien).
+- the camera is a named region (`role="group"`), the status is a `role="status"`
+  region (`aria-live="polite"`);
+- errors go through `role="alert"`, with a "Retry" button;
+- the level meter is a named `role="meter"`, bounded `0`-`100`;
+- each gallery action has an accessible name ("Download Photo", "Remove Video");
+- the component is audited with axe in the tests (`color-contrast` excepted,
+  happy-dom paints nothing).
 
-## Navigateurs et limites
+## Browsers and limitations
 
-- **HTTPS ou `localhost`** est obligatoire : `getUserMedia` est refusé ailleurs.
-- La permission doit venir d'un geste utilisateur sur iOS Safari ; `autoStart`
-  échoue silencieusement dans ce cas, d'où le défaut à `false`.
-- Les libellés de caméras (`device.label`) ne sont renseignés qu'après
-  autorisation ; la liste est donc réénumérée après `start()`.
-- Safari enregistre en mp4 (H.264) ; Chrome, Edge et Firefox en webm. Aucun
-  transcodage n'est fait côté paquet.
-- Le vumètre exige `audio` et un `AudioContext` (absent en SSR, ignoré).
-- Certaines machines n'autorisent qu'une application à la fois sur la caméra :
-  `in-use` couvre ce cas.
-- Pas de filtres, d'impression, de dialogue plein écran ni d'envoi automatique :
-  `onCapture` reçoit le `Blob`, à l'intégrateur de le téléverser (par exemple
-  avec `@rouftomb/uploader`).
-- Le paquet MUI de référence `packages/mui/webcam/reference` n'a jamais été
-  publié ; la version Tailwind reprend capture, miroir, enregistrement et
-  partage, sans dépendance MUI.
+- **HTTPS or `localhost`** is mandatory: `getUserMedia` is refused elsewhere.
+- The permission must come from a user gesture on iOS Safari; `autoStart` fails
+  silently in that case, hence the default to `false`.
+- Camera labels (`device.label`) are only filled in after authorisation; the
+  list is therefore re-enumerated after `start()`.
+- Safari records in mp4 (H.264); Chrome, Edge and Firefox in webm. No transcoding
+  is done on the package side.
+- The level meter requires `audio` and an `AudioContext` (absent in SSR,
+  ignored).
+- Some machines only allow one application at a time on the camera: `in-use`
+  covers that case.
+- No filters, printing, full-screen dialog or automatic upload: `onCapture`
+  receives the `Blob`, and uploading it is up to the integrator (for instance
+  with `@rouftomb/uploader`).
+
+## License
+
+MIT (c) rouftom
