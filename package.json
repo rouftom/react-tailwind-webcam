@@ -45,12 +45,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rouftom/djotta-libs-oss.git",
-    "directory": "packages/tailwind/webcam"
+    "url": "git+https://github.com/rouftom/react-tailwind-webcam.git"
   },
-  "homepage": "https://github.com/rouftom/djotta-libs-oss/tree/main/packages/tailwind/webcam#readme",
+  "homepage": "https://github.com/rouftom/react-tailwind-webcam#readme",
   "bugs": {
-    "url": "https://github.com/rouftom/djotta-libs-oss/issues"
+    "url": "https://github.com/rouftom/react-tailwind-webcam/issues"
   },
   "dependencies": {
     "@rouftomb/core": "workspace:^"
