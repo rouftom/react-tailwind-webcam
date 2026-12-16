@@ -1,6 +1,6 @@
 {
   "name": "@rouftomb/webcam",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Webcam React pour Tailwind : getUserMedia, capture photo, enregistrement MediaRecorder, galerie, vumètre — 8 langues, sans dépendance",
   "keywords": [
     "react",
