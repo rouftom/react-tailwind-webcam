@@ -13,7 +13,7 @@ bun add @rouftomb/webcam
 ```tsx
 import { Webcam } from '@rouftomb/webcam'
 
-;<Webcam locale="fr" audio onCapture={async media => upload(media.blob)} />
+<Webcam locale="fr" audio onCapture={async media => upload(media.blob)} />
 ```
 
 Nothing starts on load: the permission is requested on click on "Start camera".
