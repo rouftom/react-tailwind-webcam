@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@rouftomb/core'
-import type { Translator } from '@rouftomb/core'
+import type { MessageOverrides, Translator } from '@rouftomb/core'
 
 import { formatBytes, formatDuration } from '../format'
 import { useWebcamTranslator } from '../i18n'
@@ -24,6 +24,8 @@ export interface WebcamProps extends UseWebcamOptions {
   /** Titre au-dessus du cadre. */
   title?: ReactNode
   locale?: string
+  /** Surcharges de libellés, fusionnées avec le dictionnaire de la locale. */
+  messages?: MessageOverrides
   className?: string
   /** Classes du cadre vidéo (ratio, arrondi…). */
   frameClassName?: string
@@ -250,7 +252,7 @@ function captureAlt(media: MediaCapture, t: Translator, locale?: string) {
     timeStyle: 'short'
   }).format(media.createdAt)
 
-  return `${t(media.kind)} — ${time}`
+  return `${t(media.kind)} - ${time}`
 }
 
 /**
@@ -277,6 +279,7 @@ export function Webcam({
   onError,
   title,
   locale,
+  messages,
   className,
   frameClassName,
   videoClassName,
@@ -292,7 +295,7 @@ export function Webcam({
   onCapture,
   onGalleryChange
 }: WebcamProps) {
-  const t = useWebcamTranslator(locale)
+  const t = useWebcamTranslator(locale, messages)
   const {
     videoRef,
     stream,

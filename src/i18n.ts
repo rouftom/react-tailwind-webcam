@@ -34,11 +34,14 @@ export function createWebcamTranslator(
  * Trois niveaux, dans cet ordre : le traducteur fourni par l'application
  * (`TranslatorContext`), le dictionnaire webcam, puis la clé brute.
  */
-export function useWebcamTranslator(locale?: string): Translator {
+export function useWebcamTranslator(
+  locale?: string,
+  overrides?: MessageOverrides
+): Translator {
   const provided = useContext(TranslatorContext)
 
   return useMemo(() => {
-    const fallback = createWebcamTranslator(locale)
+    const fallback = createWebcamTranslator(locale, overrides)
 
     if (!provided) return fallback
 
@@ -47,5 +50,5 @@ export function useWebcamTranslator(locale?: string): Translator {
 
       return value === key ? fallback(key, values) : value
     }
-  }, [provided, locale])
+  }, [provided, locale, overrides])
 }
