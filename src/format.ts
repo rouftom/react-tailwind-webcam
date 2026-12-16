@@ -4,7 +4,7 @@ const SIZE_UNITS = ['B', 'kB', 'MB', 'GB', 'TB'] as const
  * Taille lisible (`1,5 MB` en français, `1.5 MB` en anglais).
  *
  * Même contrat que `formatBytes` de l'uploader : base 1024, unités invariantes,
- * seuls les séparateurs suivent la locale. Le doublon est assumé — la webcam ne
+ * seuls les séparateurs suivent la locale. Le doublon est assumé - la webcam ne
  * dépend pas de l'uploader et le helper viendra dans `@rouftomb/core` s'il
  * grossit.
  */
