@@ -1,5 +1,17 @@
 # @rouftomb/webcam
 
+## 0.2.0
+
+### Minor Changes
+
+- `Webcam` accepte une prop `messages`, fusionnée avec le dictionnaire de la
+  locale.
+
+### Patch Changes
+
+- Updated dependencies
+  - @rouftomb/core@0.2.1
+
 ## 0.1.0
 
 ### Minor Changes
